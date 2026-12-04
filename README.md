@@ -1,24 +1,19 @@
-# 📚 Bibliobot
+<p align="center"><img src=".github/banner.svg" width="100%" alt="Z01 Bibliobot"></p>
 
-### An Autonomous Library Book-Retrieval Mobile Manipulator
+<p align="center">
+  <img src="https://img.shields.io/badge/status-archived-c2410c?style=flat-square&labelColor=24292f" alt="status archived">
+  <img src="https://img.shields.io/badge/PyBullet-c2410c?style=flat-square" alt="PyBullet">
+  <img src="https://img.shields.io/badge/MATLAB-c2410c?style=flat-square" alt="MATLAB">
+  <img src="https://img.shields.io/badge/Fusion%20360-c2410c?style=flat-square" alt="Fusion 360">
+</p>
 
-*An omni-drive mobile robot that navigates a library by shelf code, plans safe paths, sequences multiple stops, and drives a telescoping manipulator to shelf height — simulated end to end in PyBullet, tuned in MATLAB.*
+> An omni-drive mobile robot that finds a shelf by its code, plans a safe path, orders several stops and raises a telescoping manipulator to shelf height, simulated end to end in PyBullet and tuned in MATLAB.
+
+## Overview
 
 ![Bibliobot navigating the simulated library](assets/nav_demo.gif)
 
-`PyBullet` · `A* Planning` · `Multi-Shelf Sequencing` · `Inverse Kinematics` · `MATLAB PID` · `MediaPipe Pose` · `Fusion 360 URDF`
-
-*Human Robotics (MEU5059) · Yonsei University · Spring 2025*
-
----
-
-## TL;DR
-
 Fetching a book is a full mobile-manipulation problem — the robot has to know where a shelf is, drive there without hitting anything, face it correctly, raise a manipulator to the right height, and do that for several books in a sensible order. Bibliobot is a from-scratch robot that does all of this in simulation. It carries an omni-drive base and a multi-stage telescoping manipulator, navigates a coded library layout with A* path planning under safety margins, optimizes the order of multi-shelf visits, and reaches each shelf level with a manipulator whose motion is solved with inverse kinematics and whose dynamics and PID gains were tuned and validated in MATLAB.
-
-> Shelf code in → planned, safe, ordered retrieval out.
-
----
 
 ## System overview
 
@@ -31,15 +26,11 @@ Fetching a book is a full mobile-manipulation problem — the robot has to know 
 | **Perception** | MediaPipe-Pose tracking camera that follows a target | `vision/pose_follow.py`, `media/vision_tracking/` |
 | **Robot model** | Fusion 360 design exported to URDF with STL meshes | `urdf/`, `cad/` |
 
----
-
 ## The robot
 
 Bibliobot is modeled in Autodesk Fusion 360 and exported to a URDF the simulator loads directly. The platform pairs a three-wheel omni-drive base with a multi-stage slider manipulator and a parallel-jaw end-effector, so the base handles gross positioning across the library while the manipulator handles vertical reach and the grip handles the book. The mesh set in `urdf/meshes/` covers the base, the wheel and connector assemblies, the telescoping slider stages, the platform wings, and the two end-effector jaws. The earlier prototype design is preserved under `docs/prototype/`.
 
 ![Workspace and reach analysis](assets/workspace_analysis.png)
-
----
 
 ## Motion, IK, and dynamics
 
@@ -54,8 +45,6 @@ Every axis is driven through inverse kinematics rather than scripted poses, so t
 
 ![Whole-system dynamics analysis](assets/system_analysis.png)
 
----
-
 ## Navigation and planning
 
 The library is a coded grid of shelves, each with an approach pose on the correct side of an aisle. Given one or more requested shelf codes, Bibliobot:
@@ -69,8 +58,6 @@ The standalone `planning/trajectory_planner.py` runs the A* planner on its own w
 
 ![Mobile-manipulation analysis](assets/mobile_manipulation_analysis.png)
 
----
-
 ## Control and dynamics
 
 The manipulator's behavior is not hand-waved. The MATLAB suite in `analysis/` derives the joint dynamics, tunes PID gains with a grid search over the gain space, and then validates the tuned controller across the range of motion, which is what lets the simulated joints track their targets cleanly rather than oscillate. Optimized gain sets and analysis outputs are saved under `analysis/data/`, and the generated figures under `analysis/figures/`.
@@ -82,20 +69,53 @@ The manipulator's behavior is not hand-waved. The MATLAB suite in `analysis/` de
 
 ![PID validation](assets/pid_validation.png)
 
----
-
 ## Perception
 
 `vision/pose_follow.py` is the tracking-camera module, built on **MediaPipe Pose** (`pose_landmarker_lite`). It locks onto a person, uses shoulder width as a relative-distance proxy, and emits forward / backward / yaw commands to keep the target framed. Recorded runs are in `media/vision_tracking/`. It is a self-contained tracking prototype rather than a module wired into the navigation stack. The model file downloads automatically on first run.
 
 ![Tracking camera following a target](assets/tracking_demo.gif)
 
----
+## Stack
 
-## Repository layout
+| Component | Choice |
+| --- | --- |
+| Simulation | PyBullet |
+| Path planning | A* + Manhattan grid, safety margins, path simplification |
+| Task planning | multi-shelf visit-order optimization |
+| Manipulation | inverse kinematics |
+| Control tuning | MATLAB PID grid search and validation |
+| Perception | MediaPipe Pose (`pose_landmarker_lite`) + OpenCV |
+| CAD / model | Autodesk Fusion 360 → URDF + STL |
 
+## Media
+
+All demo recordings are compressed mp4 under `media/`, grouped by joint-IK sweeps, isolated dynamics, coordinated motion, tracking camera, GUI runs, and full walkthroughs. The final course presentation is at `docs/slides/Bibliobot_Final_Presentation.pptx`.
+
+## Setup
+
+```bash
+# 1. Install dependencies
+pip install pybullet numpy opencv-python matplotlib mediapipe
+
+# 2. Run the full library-navigation simulation (opens a PyBullet GUI)
+python sim/library_navigation.py
+
+# 3. Run the standalone A* path planner (matplotlib)
+python planning/trajectory_planner.py
+
+# 4. Run the tracking camera (needs a webcam; model auto-downloads on first run)
+python vision/pose_follow.py
+
+# 5. Control tuning (MATLAB)
+#    run analysis/BibliobotAnalysis.m, then
+#    analysis/BibliobotPIDAnalysisGridSearch.m -> analysis/BibliobotPIDValidation.m
 ```
-bibliobot-Human-Robotics-2025/
+
+> The simulation resolves the URDF relative to `sim/` (`../urdf/Bibliobot.urdf`), and PyBullet loads the meshes from `urdf/meshes/`, so it runs from a fresh clone with no path edits.
+
+## Layout
+
+```text
 ├── sim/
 │   ├── library_navigation.py     # PyBullet sim: task + path planning + drive + IK manipulation
 │   └── hello_bullet.py           # minimal URDF loader / sanity check
@@ -124,52 +144,10 @@ bibliobot-Human-Robotics-2025/
 └── assets/                       # figures and previews for this README
 ```
 
----
-
-## Quickstart
-
-```bash
-# 1. Install dependencies
-pip install pybullet numpy opencv-python matplotlib mediapipe
-
-# 2. Run the full library-navigation simulation (opens a PyBullet GUI)
-python sim/library_navigation.py
-
-# 3. Run the standalone A* path planner (matplotlib)
-python planning/trajectory_planner.py
-
-# 4. Run the tracking camera (needs a webcam; model auto-downloads on first run)
-python vision/pose_follow.py
-
-# 5. Control tuning (MATLAB)
-#    run analysis/BibliobotAnalysis.m, then
-#    analysis/BibliobotPIDAnalysisGridSearch.m -> analysis/BibliobotPIDValidation.m
-```
-
-> The simulation resolves the URDF relative to `sim/` (`../urdf/Bibliobot.urdf`), and PyBullet loads the meshes from `urdf/meshes/`, so it runs from a fresh clone with no path edits.
-
----
-
-## Stack
-
-| Component | Choice |
-| --- | --- |
-| Simulation | PyBullet |
-| Path planning | A* + Manhattan grid, safety margins, path simplification |
-| Task planning | multi-shelf visit-order optimization |
-| Manipulation | inverse kinematics |
-| Control tuning | MATLAB PID grid search and validation |
-| Perception | MediaPipe Pose (`pose_landmarker_lite`) + OpenCV |
-| CAD / model | Autodesk Fusion 360 → URDF + STL |
-
----
-
-## Media
-
-All demo recordings are compressed mp4 under `media/`, grouped by joint-IK sweeps, isolated dynamics, coordinated motion, tracking camera, GUI runs, and full walkthroughs. The final course presentation is at `docs/slides/Bibliobot_Final_Presentation.pptx`.
-
----
-
-## Team
+## Credits
 
 Team project for **Human Robotics (MEU5059)**, Yonsei University, Spring 2025.
+
+---
+
+<sub>Z01 · Archive, pre-PhD · Dave (Hyeonjung) Kim · <a href="https://davekim000323.github.io">davekim000323.github.io</a></sub>
