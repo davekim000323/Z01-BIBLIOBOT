@@ -6,7 +6,7 @@ An omni-drive mobile robot that finds a shelf by its code, plans a safe path, or
 
 ## Overview
 
-![Bibliobot navigating the simulated library](assets/nav_demo.gif)
+![Bibliobot navigating the simulated library](docs/media/nav_demo.gif)
 
 Fetching a book is a full mobile-manipulation problem — the robot has to know where a shelf is, drive there without hitting anything, face it correctly, raise a manipulator to the right height, and do that for several books in a sensible order. Bibliobot is a from-scratch robot that does all of this in simulation. It carries an omni-drive base and a multi-stage telescoping manipulator, navigates a coded library layout with A* path planning under safety margins, optimizes the order of multi-shelf visits, and reaches each shelf level with a manipulator whose motion is solved with inverse kinematics and whose dynamics and PID gains were tuned and validated in MATLAB.
 
@@ -18,27 +18,27 @@ Fetching a book is a full mobile-manipulation problem — the robot has to know 
 | **Path planning** | A* / Manhattan grid search with safety margins and path simplification | `planning/trajectory_planner.py`, `sim/` |
 | **Motion & IK** | Omni-drive base control with orientation, inverse kinematics for the manipulator, per-joint and coordinated motion | `sim/library_navigation.py` |
 | **Low-level control** | Joint dynamics, PID gain grid-search tuning and validation | `analysis/` |
-| **Perception** | MediaPipe-Pose tracking camera that follows a target | `vision/pose_follow.py`, `media/vision_tracking/` |
+| **Perception** | MediaPipe-Pose tracking camera that follows a target | `vision/pose_follow.py`, `docs/media/vision_tracking/` |
 | **Robot model** | Fusion 360 design exported to URDF with STL meshes | `urdf/`, `cad/` |
 
 ## The robot
 
 Bibliobot is modeled in Autodesk Fusion 360 and exported to a URDF the simulator loads directly. The platform pairs a three-wheel omni-drive base with a multi-stage slider manipulator and a parallel-jaw end-effector, so the base handles gross positioning across the library while the manipulator handles vertical reach and the grip handles the book. The mesh set in `urdf/meshes/` covers the base, the wheel and connector assemblies, the telescoping slider stages, the platform wings, and the two end-effector jaws. The earlier prototype design is preserved under `docs/prototype/`.
 
-![Workspace and reach analysis](assets/workspace_analysis.png)
+![Workspace and reach analysis](docs/media/workspace_analysis.png)
 
 ## Motion, IK, and dynamics
 
-Every axis is driven through inverse kinematics rather than scripted poses, so the manipulator is commanded by target position and the joint angles are solved for. The clip below is a single joint-IK sweep; the full set of per-joint sweeps and coordinated whole-robot motions lives in `media/`.
+Every axis is driven through inverse kinematics rather than scripted poses, so the manipulator is commanded by target position and the joint angles are solved for. The clip below is a single joint-IK sweep; the full set of per-joint sweeps and coordinated whole-robot motions lives in `docs/media/`.
 
-![Joint inverse-kinematics sweep](assets/ik_sweep.gif)
+![Joint inverse-kinematics sweep](docs/media/ik_sweep.gif)
 
-- **Per-joint IK** (`media/joint_ik/`) — lift (J4), extend (J5), wrist (J6), and gripper (J78) sweeps
-- **Single-axis dynamics** (`media/ik_dynamics/`) — forward, lateral, lift, extension, gripper, wing, platform, and rotation-in-place motions, each isolated
-- **Coordinated motion** (`media/whole_robot/`) — base and manipulator moving simultaneously, and the full book-retrieval sequence
-- **Full walkthroughs** (`media/overview/`, `media/gui/`) — complete simulator runs
+- **Per-joint IK** (`docs/media/joint_ik/`) — lift (J4), extend (J5), wrist (J6), and gripper (J78) sweeps
+- **Single-axis dynamics** (`docs/media/ik_dynamics/`) — forward, lateral, lift, extension, gripper, wing, platform, and rotation-in-place motions, each isolated
+- **Coordinated motion** (`docs/media/whole_robot/`) — base and manipulator moving simultaneously, and the full book-retrieval sequence
+- **Full walkthroughs** (`docs/media/overview/`, `docs/media/gui/`) — complete simulator runs
 
-![Whole-system dynamics analysis](assets/system_analysis.png)
+![Whole-system dynamics analysis](docs/media/system_analysis.png)
 
 ## Navigation and planning
 
@@ -51,7 +51,7 @@ The library is a coded grid of shelves, each with an approach pose on the correc
 
 The standalone `planning/trajectory_planner.py` runs the A* planner on its own with a matplotlib view of the library, the chosen route, and the path history, which is the easiest way to see the planner behave without the full physics loop.
 
-![Mobile-manipulation analysis](assets/mobile_manipulation_analysis.png)
+![Mobile-manipulation analysis](docs/media/mobile_manipulation_analysis.png)
 
 ## Control and dynamics
 
@@ -62,13 +62,13 @@ The manipulator's behavior is not hand-waved. The MATLAB suite in `analysis/` de
 - `BibliobotPIDAnalysisGridSearch.m` — PID gain grid search
 - `BibliobotPIDValidation.m` — validation of the tuned gains
 
-![PID validation](assets/pid_validation.png)
+![PID validation](docs/media/pid_validation.png)
 
 ## Perception
 
-`vision/pose_follow.py` is the tracking-camera module, built on **MediaPipe Pose** (`pose_landmarker_lite`). It locks onto a person, uses shoulder width as a relative-distance proxy, and emits forward / backward / yaw commands to keep the target framed. Recorded runs are in `media/vision_tracking/`. It is a self-contained tracking prototype rather than a module wired into the navigation stack. The model file downloads automatically on first run.
+`vision/pose_follow.py` is the tracking-camera module, built on **MediaPipe Pose** (`pose_landmarker_lite`). It locks onto a person, uses shoulder width as a relative-distance proxy, and emits forward / backward / yaw commands to keep the target framed. Recorded runs are in `docs/media/vision_tracking/`. It is a self-contained tracking prototype rather than a module wired into the navigation stack. The model file downloads automatically on first run.
 
-![Tracking camera following a target](assets/tracking_demo.gif)
+![Tracking camera following a target](docs/media/tracking_demo.gif)
 
 ## Stack
 
@@ -84,7 +84,7 @@ The manipulator's behavior is not hand-waved. The MATLAB suite in `analysis/` de
 
 ## Media
 
-All demo recordings are compressed mp4 under `media/`, grouped by joint-IK sweeps, isolated dynamics, coordinated motion, tracking camera, GUI runs, and full walkthroughs. The final course presentation is at `docs/slides/Bibliobot_Final_Presentation.pptx`.
+All demo recordings are compressed mp4 under `docs/media/`, grouped by joint-IK sweeps, isolated dynamics, coordinated motion, tracking camera, GUI runs, and full walkthroughs. The final course presentation is at `docs/slides/Bibliobot_Final_Presentation.pptx`.
 
 ## Setup
 
@@ -111,33 +111,17 @@ python vision/pose_follow.py
 ## Layout
 
 ```text
-├── sim/
-│   ├── library_navigation.py     # PyBullet sim: task + path planning + drive + IK manipulation
-│   └── hello_bullet.py           # minimal URDF loader / sanity check
-├── planning/
-│   └── trajectory_planner.py     # standalone A* library planner + matplotlib visualization
-├── vision/
-│   └── pose_follow.py            # MediaPipe-Pose tracking camera
-├── urdf/
-│   ├── Bibliobot.urdf            # robot description (references meshes/)
-│   └── meshes/                   # STL meshes
-├── analysis/
-│   ├── *.m                       # MATLAB dynamics + PID tuning and validation
-│   ├── figures/                  # generated analysis figures
-│   └── data/                     # optimized PID gains + analysis .mat outputs
-├── cad/                          # Autodesk Fusion 360 source (final + prototype)
-├── media/
-│   ├── vision_tracking/          # tracking-camera recordings
-│   ├── joint_ik/                 # per-joint inverse-kinematics sweeps
-│   ├── ik_dynamics/              # isolated single-axis motions
-│   ├── whole_robot/              # coordinated base + arm, book retrieval
-│   ├── gui/                      # simulator GUI recordings
-│   └── overview/                 # full walkthroughs
-├── docs/
-│   ├── slides/                   # final presentation
-│   └── prototype/                # earlier prototype URDF + meshes
-└── assets/                       # figures and previews for this README
+sim/                   # PyBullet library navigation, planning, drive and IK manipulation
+planning/              # standalone A* library planner
+vision/                # MediaPipe Pose tracking camera
+urdf/                  # robot description and STL meshes
+analysis/              # MATLAB dynamics, PID tuning and validation, figures and data
+cad/                   # Fusion 360 source
+docs/                  # final slides, earlier prototype
+└── media/             # demo recordings and README figures
 ```
+
+`assets/` holds weights and downloaded data, `ext/` third-party clones and `runs/` outputs. All three are gitignored in every project repo.
 
 ## Credits
 
