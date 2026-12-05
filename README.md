@@ -1,13 +1,8 @@
 <p align="center"><img src=".github/banner.svg" width="100%" alt="Z01 Bibliobot"></p>
 
-<p align="center">
-  <img src="https://img.shields.io/badge/status-archived-c2410c?style=flat-square&labelColor=24292f" alt="status archived">
-  <img src="https://img.shields.io/badge/PyBullet-c2410c?style=flat-square" alt="PyBullet">
-  <img src="https://img.shields.io/badge/MATLAB-c2410c?style=flat-square" alt="MATLAB">
-  <img src="https://img.shields.io/badge/Fusion%20360-c2410c?style=flat-square" alt="Fusion 360">
-</p>
+An omni-drive mobile robot that finds a shelf by its code, plans a safe path, orders several stops and raises a telescoping manipulator to shelf height, simulated in PyBullet and tuned in MATLAB.
 
-> An omni-drive mobile robot that finds a shelf by its code, plans a safe path, orders several stops and raises a telescoping manipulator to shelf height, simulated end to end in PyBullet and tuned in MATLAB.
+<sub><b>Archived</b> &nbsp;·&nbsp; PyBullet, MATLAB, Fusion 360 &nbsp;·&nbsp; Human Robotics (MEU5059), Yonsei University, 2025</sub>
 
 ## Overview
 
@@ -150,4 +145,4 @@ Team project for **Human Robotics (MEU5059)**, Yonsei University, Spring 2025.
 
 ---
 
-<sub>Z01 · Archive, pre-PhD · Dave (Hyeonjung) Kim · <a href="https://davekim000323.github.io">davekim000323.github.io</a></sub>
+<sub>Z01 · Archive · Dave (Hyeonjung) Kim · <a href="https://davekim000323.github.io">davekim000323.github.io</a></sub>
